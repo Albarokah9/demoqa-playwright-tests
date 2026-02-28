@@ -1,0 +1,25 @@
+{
+    "credentials": {
+        "userName": "Register",
+        "password": "Test12345!*"
+    },
+    "searchBook": {
+        "testName": "Happy Path: User mencari buku dan hasil muncul secara real-time",
+        "searchTerm": "Git Pocket Guide",
+        "expectedTitle": "Git Pocket Guide"
+    },
+    "addToCollection": {
+        "testName": "Happy Path: User menambahkan buku ke koleksi",
+        "bookTitle": "Git Pocket Guide"
+    },
+    "caseInsensitiveSearch": {
+        "testName": "Happy Path: Pencarian buku mendukung case insensitive",
+        "searchTerm": "git POCKET GUIDE",
+        "expectedTitle": "Git Pocket Guide"
+    },
+    "trimSpaceBug": {
+        "testName": "Bug: Pencarian tidak menghandle trim spasi tambahan",
+        "searchTerm": "  Git Pocket Guide  ",
+        "expectedTitle": "Git Pocket Guide"
+    }
+}

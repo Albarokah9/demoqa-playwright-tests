@@ -1,0 +1,22 @@
+{
+    "validUser": {
+        "testName": "Happy Path: User berhasil registrasi dengan data valid"
+    },
+    "emptyFieldsUser": {
+        "testName": "Edge Case: Field mandatory kosong menampilkan peringatan error merah pada UI"
+    },
+    "invalidPasswordUsers": [
+        {
+            "testName": "Negative Case: Password lemah (tanpa uppercase, digit, dan spesial karakter)",
+            "password": "passwordlemah"
+        },
+        {
+            "testName": "Negative Case: Password terlalu pendek (kurang dari 8 karakter)",
+            "password": "Ab1!"
+        },
+        {
+            "testName": "Negative Case: Password tanpa spesial karakter",
+            "password": "Kopi2026"
+        }
+    ]
+}

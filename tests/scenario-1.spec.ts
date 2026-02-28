@@ -1,36 +1,67 @@
 import { test, expect } from '@playwright/test';
+import { RegisterPage } from './pages/RegisterPage';
+import { faker } from '@faker-js/faker';
+import registerData from './fixtures/register.json';
 
 /**
- * TASK: Create your first critical test scenario from https://demoqa.com/
- * 
- * Instructions:
- * 1. Open https://demoqa.com/ in your browser
- * 2. Explore the website and identify a critical user flow or feature
- * 3. Write a test that validates this critical scenario
- * 4. Make sure to include:
- *    - Navigation to the page
- *    - User interactions (clicks, fills, etc.)
- *    - Assertions to verify expected behavior
- * 
- * Example scenarios you might consider:
- * - Form submission and validation
- * - Element interactions (buttons, links, etc.)
- * - Data input and retrieval
- * - User workflows
+ * Test Suite: Skenario 1 - Registrasi Pengguna Baru
+ * File: scenario-1.spec.ts
+ *
+ * Menguji fungsionalitas registrasi pengguna baru di Book Store DemoQA.
  */
+test.describe('Skenario Registrasi Pengguna Book Store', () => {
 
-test.describe('Scenario 1: [Describe your first critical scenario here]', () => {
-  test('should [describe what this test validates]', async ({ page }) => {
-    // TODO: Navigate to the page
-    // await page.goto('/your-page-path');
-    
-    // TODO: Perform user actions
-    // await page.click('selector');
-    // await page.fill('selector', 'value');
-    
-    // TODO: Add assertions to verify expected behavior
-    // await expect(page.locator('selector')).toBeVisible();
-    // await expect(page.locator('selector')).toContainText('expected text');
+  let registerPage: RegisterPage;
+
+  test.beforeEach(async ({ page }) => {
+    registerPage = new RegisterPage(page);
+    await registerPage.navigateToRegisterPage();
+  });
+
+  test.describe('Happy Path', () => {
+    test(registerData.validUser.testName, async ({ page }) => {
+      // Test Steps: Mengisi form registrasi dengan data dynamic (faker) dan memverifikasi dialog sukses.
+      await registerPage.acceptSuccessfulRegistrationAlert();
+
+      await registerPage.fillRegistrationForm({
+        firstName: faker.person.firstName(),
+        lastName: faker.person.lastName(),
+        userName: faker.internet.username() + Math.floor(Math.random() * 1000),
+        password: 'ValidPass1!'
+      });
+
+      await registerPage.clickRegister();
+    });
+  });
+
+  test.describe('Edge Case', () => {
+    test(registerData.emptyFieldsUser.testName, async () => {
+      // Test Steps: Submit form kosong, verifikasi field menjadi merah (invalid).
+      await registerPage.clickRegister();
+      await registerPage.verifyEmptyFieldValidationMarks();
+    });
+  });
+
+  test.describe('Negative Case', () => {
+    for (const userData of registerData.invalidPasswordUsers) {
+      test(userData.testName, async () => {
+        // Test Steps: Mengisi data dengan password tidak sesuai kriteria.
+        await registerPage.fillRegistrationForm({
+          firstName: faker.person.firstName(),
+          lastName: faker.person.lastName(),
+          userName: faker.internet.username(),
+          password: userData.password
+        });
+
+        await test.step('Verifikasi password pattern tidak valid (HTML5 patternMismatch)', async () => {
+          const isPatternInvalid = await registerPage.passwordInput.evaluate(
+            (el: HTMLInputElement) => el.validity.patternMismatch
+          );
+          expect(isPatternInvalid).toBeTruthy();
+        });
+
+        await registerPage.clickRegister();
+      });
+    }
   });
 });
-

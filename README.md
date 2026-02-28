@@ -117,20 +117,33 @@ npx playwright show-report
 ```
 .
 ├── tests/
-│   ├── scenario-1.spec.ts    # Your first critical test scenario
-│   ├── scenario-2.spec.ts    # Your second critical test scenario
-│   └── scenario-3.spec.ts    # Your third critical test scenario
-├── playwright.config.ts      # Playwright configuration
-├── tsconfig.json             # TypeScript configuration
-├── package.json              # Project dependencies
-└── README.md                 # This file
+│   ├── fixtures/                 # Data-Driven Testing (DDT) fixtures
+│   │   ├── register.json         # Data registrasi (password cases)
+│   │   ├── login.json            # Data login (valid, invalid, empty)
+│   │   └── bookStore.json        # Data pencarian & koleksi buku
+│   ├── pages/                    # Page Object Model (POM)
+│   │   ├── BasePage.ts           # Base class foundation untuk semua POM
+│   │   ├── BookStorePage.ts      # POM untuk halaman Book Store
+│   │   ├── LoginPage.ts          # POM untuk halaman Login
+│   │   └── RegisterPage.ts       # POM untuk halaman Register
+│   ├── scenario-1.spec.ts        # Skenario 1: Registrasi Pengguna
+│   ├── scenario-2.spec.ts        # Skenario 2: Login Pengguna
+│   └── scenario-3.spec.ts        # Skenario 3: Search a Book & Add to Collection
+├── playwright.config.ts          # Playwright configuration
+├── tsconfig.json                 # TypeScript configuration
+├── package.json                  # Project dependencies
+└── README.md                     # This file
 ```
 
 ## Configuration
 
 - Tests are configured to run against `https://demoqa.com` (baseURL in `playwright.config.ts`)
+- Global test timeout: 30 seconds per test case
+- Action timeout: 10 seconds per interaction (click, fill, etc.)
+- Navigation timeout: 15 seconds per page navigation
 - Screenshots are captured on test failures
-- Tests retry once on failure (in CI environments)
+- Video is recorded and retained on test failures
+- Tests retry 2 times on failure (in CI environments)
 - All tests run in parallel by default
 - TypeScript is configured with strict mode enabled
 

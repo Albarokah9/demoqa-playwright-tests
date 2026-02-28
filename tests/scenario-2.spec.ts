@@ -1,37 +1,57 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from './pages/LoginPage';
+import loginData from './fixtures/login.json';
 
 /**
- * TASK: Create your second critical test scenario from https://demoqa.com/
- * 
- * Instructions:
- * 1. Open https://demoqa.com/ in your browser
- * 2. Explore the website and identify another critical user flow or feature
- * 3. Write a test that validates this critical scenario
- * 4. Make sure to include:
- *    - Navigation to the page
- *    - User interactions (clicks, fills, etc.)
- *    - Assertions to verify expected behavior
- * 
- * Example scenarios you might consider:
- * - Dynamic elements (elements that appear/disappear)
- * - Alerts and dialogs handling
- * - Dropdowns and select elements
- * - Checkboxes and radio buttons
- * - File uploads
+ * Test Suite: Skenario 2 - Login Pengguna
+ * File: scenario-2.spec.ts
+ *
+ * Menguji fungsionalitas login pengguna di Book Store DemoQA.
  */
+test.describe('Skenario Login Pengguna Book Store', () => {
 
-test.describe('Scenario 2: [Describe your second critical scenario here]', () => {
-  test('should [describe what this test validates]', async ({ page }) => {
-    // TODO: Navigate to the page
-    // await page.goto('/your-page-path');
-    
-    // TODO: Perform user actions
-    // await page.click('selector');
-    // await page.fill('selector', 'value');
-    
-    // TODO: Add assertions to verify expected behavior
-    // await expect(page.locator('selector')).toBeVisible();
-    // await expect(page.locator('selector')).toContainText('expected text');
+  let loginPage: LoginPage;
+
+  test.beforeEach(async ({ page }) => {
+    loginPage = new LoginPage(page);
+    await loginPage.navigateToLoginPage();
+    await loginPage.verifyLoginHeaders();
   });
-});
 
+  test.describe('Happy Path', () => {
+    test(loginData.validLoginUser.testName, async ({ page }) => {
+      // Test Steps: Login dengan kredensial valid, verifikasi redirect ke Profile dan tombol Logout.
+      await loginPage.fillLoginForm({
+        userName: loginData.validLoginUser.userName,
+        password: loginData.validLoginUser.password
+      });
+
+      await loginPage.clickLogin();
+      await loginPage.verifySuccessfulLogin(loginData.validLoginUser.userName);
+    });
+  });
+
+  test.describe('Edge Case', () => {
+    test(loginData.emptyFieldsUser.testName, async () => {
+      // Test Steps: Submit form kosong, verifikasi field di-highlight merah.
+      await loginPage.clickLogin();
+      await loginPage.verifyEmptyFieldValidationMarks();
+    });
+  });
+
+  test.describe('Negative Case', () => {
+    for (const user of loginData.invalidLoginUsers) {
+      test(user.testName, async () => {
+        // Test Steps: Login dengan kredensial tidak valid, verifikasi pesan error.
+        await loginPage.fillLoginForm({
+          userName: user.userName,
+          password: user.password
+        });
+
+        await loginPage.clickLogin();
+        await loginPage.verifyLoginErrorMessage('Invalid username or password!');
+      });
+    }
+  });
+
+});

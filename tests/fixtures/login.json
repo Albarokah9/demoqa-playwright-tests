@@ -1,0 +1,22 @@
+{
+    "validLoginUser": {
+        "testName": "Happy Path: User berhasil login dan diarahkan ke halaman Profil",
+        "userName": "Register",
+        "password": "Test12345!*"
+    },
+    "emptyFieldsUser": {
+        "testName": "Edge Case: Mencoba menekan tombol Login tanpa mengisi username maupun password"
+    },
+    "invalidLoginUsers": [
+        {
+            "testName": "Negative Case: Login dengan username yang belum terdaftar",
+            "userName": "usernametidakadadibookstore",
+            "password": "Password123!"
+        },
+        {
+            "testName": "Negative Case: Login dengan password yang salah",
+            "userName": "Register",
+            "password": "PasswordSalah123!"
+        }
+    ]
+}
