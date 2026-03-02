@@ -17,6 +17,10 @@
         "searchTerm": "git POCKET GUIDE",
         "expectedTitle": "Git Pocket Guide"
     },
+    "duplicateBook": {
+        "testName": "Negative Case: Menambahkan buku duplikat yang sudah ada di koleksi",
+        "bookTitle": "Git Pocket Guide"
+    },
     "trimSpaceBug": {
         "testName": "Bug: Pencarian tidak menghandle trim spasi tambahan",
         "searchTerm": "  Git Pocket Guide  ",

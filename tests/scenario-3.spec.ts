@@ -4,10 +4,11 @@ import { BookStorePage } from './pages/BookStorePage';
 import bookStoreData from './fixtures/bookStore.json';
 
 /**
- * Test Suite: Skenario 3 - Search a Book
+ * Test Suite: Skenario 3 - Search a Book & Add to Collection
  * File: scenario-3.spec.ts
  *
- * Menguji fungsionalitas pencarian dan penambahan buku ke koleksi di Book Store DemoQA.
+ * Menguji fungsionalitas pencarian buku, penambahan buku ke koleksi,
+ * pencarian case insensitive, buku duplikat, dan bug trim spasi di Book Store DemoQA.
  */
 test.describe('Skenario Search a Book - Book Store', () => {
   // Serial mode: mencegah rate-limit dari DemoQA karena setiap test perlu login
@@ -29,33 +30,58 @@ test.describe('Skenario Search a Book - Book Store', () => {
     await loginPage.clickLogin();
     await loginPage.verifySuccessfulLogin(bookStoreData.credentials.userName);
 
+    // Cleanup: Hapus buku dari koleksi (jika ada) sebelum test
+    await bookStorePage.deleteBookFromCollection();
+
     // Navigasi ke Book Store
     await bookStorePage.clickGoToBookStore();
   });
 
   test.describe('Happy Path', () => {
-    test(bookStoreData.searchBook.testName, async () => {
-      // Test Steps: Mencari buku via search textbox, verifikasi hasil muncul real-time.
+    test('TC-F-003: Mencari buku dan hasil pencarian tampil secara real-time', async () => {
+      // Test Steps:
+      // 1. Ketik keyword "Git Pocket Guide" pada field search
+      // 2. Verifikasi buku "Git Pocket Guide" muncul di hasil pencarian
       await bookStorePage.searchBook(bookStoreData.searchBook.searchTerm);
       await bookStorePage.verifyBookVisible(bookStoreData.searchBook.expectedTitle);
     });
 
-    test(bookStoreData.addToCollection.testName, async () => {
-      // Test Steps: Klik judul buku, klik Add To Collection, verifikasi popup sukses.
+    test('TC-F-004: Menambahkan buku ke koleksi berhasil', async () => {
+      // Test Steps:
+      // 1. Klik judul buku "Git Pocket Guide"
+      // 2. Klik tombol "Add To Your Collection"
+      // 3. Verifikasi popup "Book added to your collection."
+      // 4. Klik Back To Book Store
       await bookStorePage.clickBookTitle(bookStoreData.addToCollection.bookTitle);
       await bookStorePage.addToCollection();
+      await bookStorePage.clickBackToBookStore();
     });
 
-    test(bookStoreData.caseInsensitiveSearch.testName, async () => {
-      // Test Steps: Search dengan case berbeda, verifikasi buku tetap muncul.
+    test('TC-F-005: Pencarian buku mendukung case insensitive', async () => {
+      // Test Steps:
+      // 1. Ketik "git POCKET GUIDE" (case berbeda) pada field search
+      // 2. Verifikasi buku "Git Pocket Guide" tetap muncul di hasil
       await bookStorePage.searchBook(bookStoreData.caseInsensitiveSearch.searchTerm);
       await bookStorePage.verifyBookVisible(bookStoreData.caseInsensitiveSearch.expectedTitle);
     });
   });
 
+  test.describe('Negative Case', () => {
+    test('TC-N-009: Menambahkan buku duplikat yang sudah ada di koleksi', async () => {
+      // Test Steps:
+      // 1. Klik buku "Git Pocket Guide" yang sudah ada di koleksi
+      // 2. Klik "Add To Your Collection"
+      // 3. Verifikasi popup "Book already present in the your collection!"
+      await bookStorePage.clickBookTitle(bookStoreData.duplicateBook.bookTitle);
+      await bookStorePage.addToCollectionExpectDuplicate();
+    });
+  });
+
   test.describe('Known Bug', () => {
-    test(bookStoreData.trimSpaceBug.testName, async () => {
-      // Test Steps: Search dengan spasi tambahan, verifikasi buku TIDAK muncul (known bug - tidak handle trim).
+    test('TC-BUG-001: Pencarian tidak menghandle trim spasi tambahan', async () => {
+      // Test Steps:
+      // 1. Ketik "  Git Pocket Guide  " (dengan spasi di awal/akhir) pada field search
+      // 2. Verifikasi buku TIDAK muncul (known bug - search tidak trim input)
       await bookStorePage.searchBook(bookStoreData.trimSpaceBug.searchTerm);
       await bookStorePage.verifyNoBookResult();
     });

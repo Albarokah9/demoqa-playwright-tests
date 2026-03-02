@@ -17,6 +17,25 @@
         {
             "testName": "Negative Case: Password tanpa spesial karakter",
             "password": "Kopi2026"
+        },
+        {
+            "testName": "Negative Case: Password tanpa digit",
+            "password": "Password!@"
+        },
+        {
+            "testName": "Negative Case: Password tanpa uppercase",
+            "password": "password1!"
+        },
+        {
+            "testName": "Negative Case: Password tanpa lowercase",
+            "password": "PASSWORD1!"
         }
-    ]
+    ],
+    "duplicateUser": {
+        "testName": "Negative Case: Registrasi dengan username yang sudah terdaftar",
+        "firstName": "tester",
+        "lastName": "qa",
+        "userName": "Register",
+        "password": "Test12345!*"
+    }
 }

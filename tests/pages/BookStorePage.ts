@@ -6,6 +6,7 @@ import { BasePage } from './BasePage';
  * @extends BasePage
  * @description
  * Page Object Model untuk halaman Book Store pada DemoQA.
+ * Menyediakan method untuk navigasi, pencarian buku, dan pengelolaan koleksi.
  */
 export class BookStorePage extends BasePage {
 
@@ -16,6 +17,7 @@ export class BookStorePage extends BasePage {
     readonly bookTable: Locator;
     readonly bookRows: Locator;
     readonly noDataLabel: Locator;
+    readonly deleteBookButton: Locator;
 
     /**
      * @param {Page} page - Objek Playwright Page
@@ -30,6 +32,36 @@ export class BookStorePage extends BasePage {
         this.bookTable = page.locator('.rt-table');
         this.bookRows = page.locator('.rt-tr-group').filter({ has: page.locator('a') });
         this.noDataLabel = page.locator('.rt-noData');
+        this.deleteBookButton = page.locator('#delete-record-9781449325862 svg');
+    }
+
+    /**
+     * Menghapus buku dari koleksi di halaman Profile (cleanup sebelum test).
+     * Flow DemoQA: klik icon hapus → Bootstrap modal konfirmasi → klik OK → browser alert "Book deleted."
+     * Jika buku tidak ada di koleksi, method ini akan dilewati.
+     * @returns {Promise<void>}
+     */
+    async deleteBookFromCollection(): Promise<void> {
+        await test.step('Menghapus buku dari koleksi (cleanup)', async () => {
+            // Tunggu halaman Profile selesai render (tombol Go To Book Store sebagai indikator)
+            await this.goToBookStoreButton.waitFor({ state: 'visible', timeout: 15000 });
+
+            if (await this.deleteBookButton.isVisible()) {
+                // Klik icon hapus
+                await this.deleteBookButton.click();
+
+                // Handle Bootstrap modal konfirmasi (klik tombol OK di modal)
+                const modalOkButton = this.page.getByRole('button', { name: 'OK', exact: true });
+                await modalOkButton.waitFor({ state: 'visible', timeout: 5000 });
+
+                // Siapkan listener untuk browser alert "Book deleted." sebelum klik OK
+                this.page.once('dialog', dialog => dialog.accept());
+                await modalOkButton.click();
+
+                // Tunggu tombol OK modal hilang (konfirmasi selesai)
+                await modalOkButton.waitFor({ state: 'hidden', timeout: 5000 });
+            }
+        });
     }
 
     /**
@@ -68,7 +100,7 @@ export class BookStorePage extends BasePage {
     }
 
     /**
-     * Mengeklik tombol Add To Your Collection dan menerima dialog konfirmasi.
+     * Mengeklik tombol Add To Your Collection dan memverifikasi dialog sukses.
      * @returns {Promise<void>}
      */
     async addToCollection(): Promise<void> {
@@ -80,6 +112,34 @@ export class BookStorePage extends BasePage {
 
             await this.scrollToElement(this.addToCollectionButton);
             await this.addToCollectionButton.click();
+        });
+    }
+
+    /**
+     * Mengeklik tombol Add To Your Collection dan memverifikasi dialog buku duplikat.
+     * @returns {Promise<void>}
+     */
+    async addToCollectionExpectDuplicate(): Promise<void> {
+        await test.step('Mengeklik tombol Add To Your Collection (buku sudah ada di koleksi)', async () => {
+            this.page.once('dialog', dialog => {
+                expect(dialog.message()).toBe('Book already present in the your collection!');
+                dialog.accept();
+            });
+
+            await this.scrollToElement(this.addToCollectionButton);
+            await this.addToCollectionButton.click();
+        });
+    }
+
+    /**
+     * Mengeklik tombol Back To Book Store untuk kembali ke daftar buku.
+     * @returns {Promise<void>}
+     */
+    async clickBackToBookStore(): Promise<void> {
+        await test.step('Mengeklik tombol Back To Book Store', async () => {
+            await this.scrollToElement(this.backToBookStoreButton);
+            await this.backToBookStoreButton.click();
+            await this.removeAds();
         });
     }
 

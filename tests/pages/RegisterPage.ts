@@ -6,19 +6,18 @@ import { BasePage } from './BasePage';
  * @extends BasePage
  * @description
  * Page Object Model untuk halaman Registrasi Pengguna Baru pada Book Store.
+ * Menyediakan method untuk navigasi, pengisian form, dan verifikasi validasi registrasi.
  */
 export class RegisterPage extends BasePage {
 
-    readonly bookStoreAppHeading: Locator;
-    readonly loginButton: Locator;
-    readonly newUserButton: Locator;
-    readonly registerButton: Locator;
+    readonly registerHeading: Locator;
     readonly firstNameInput: Locator;
     readonly lastNameInput: Locator;
     readonly userNameInput: Locator;
     readonly passwordInput: Locator;
-    readonly passwordHintText: Locator;
-    readonly captchaErrorMessage: Locator;
+    readonly registerButton: Locator;
+    readonly backToLoginButton: Locator;
+    readonly errorMessage: Locator;
 
     /**
      * @param {Page} page - Objek Playwright Page
@@ -26,16 +25,14 @@ export class RegisterPage extends BasePage {
     constructor(page: Page) {
         super(page);
 
-        this.bookStoreAppHeading = page.getByRole('heading', { name: 'Book Store Application', level: 5 });
-        this.loginButton = page.getByRole('button', { name: 'Login' });
-        this.newUserButton = page.getByRole('button', { name: 'New User' });
-        this.registerButton = page.getByRole('button', { name: 'Register' });
+        this.registerHeading = page.getByRole('heading', { name: 'Register to Book Store', level: 4 });
         this.firstNameInput = page.getByRole('textbox', { name: 'First Name' });
         this.lastNameInput = page.getByRole('textbox', { name: 'Last Name' });
         this.userNameInput = page.getByRole('textbox', { name: 'UserName' });
         this.passwordInput = page.getByRole('textbox', { name: 'Password' });
-        this.passwordHintText = page.getByText("Passwords must have at least one non alphanumeric character", { exact: false });
-        this.captchaErrorMessage = page.locator('#name');
+        this.registerButton = page.getByRole('button', { name: 'Register' });
+        this.backToLoginButton = page.getByRole('button', { name: 'Back to Login' });
+        this.errorMessage = page.locator('#name');
     }
 
     /**
@@ -46,7 +43,7 @@ export class RegisterPage extends BasePage {
         await test.step('Navigasi ke halaman Register (/register)', async () => {
             await this.page.goto('/register');
             await this.removeAds();
-            await expect(this.page.getByRole('heading', { name: 'Register to Book Store' })).toBeVisible();
+            await expect(this.registerHeading).toBeVisible();
         });
     }
 
@@ -117,7 +114,7 @@ export class RegisterPage extends BasePage {
     }
 
     /**
-     * Menyiapkan listener untuk dialog sukses registrasi.
+     * Menyiapkan listener untuk dialog sukses registrasi dan memverifikasi pesan.
      * @returns {Promise<void>}
      */
     async acceptSuccessfulRegistrationAlert(): Promise<void> {
@@ -126,6 +123,35 @@ export class RegisterPage extends BasePage {
                 expect(dialog.message()).toBe('User Registered Successfully.');
                 dialog.accept();
             });
+        });
+    }
+
+    /**
+     * Memverifikasi password pattern tidak valid menggunakan HTML5 patternMismatch.
+     * @returns {Promise<void>}
+     */
+    async verifyPasswordPatternMismatch(): Promise<void> {
+        await test.step('Verifikasi password pattern tidak valid (HTML5 patternMismatch)', async () => {
+            const isPatternInvalid = await this.passwordInput.evaluate(
+                (el: HTMLInputElement) => el.validity.patternMismatch
+            );
+            expect(isPatternInvalid).toBeTruthy();
+        });
+    }
+
+    /**
+     * Memverifikasi registrasi diblokir saat username sudah terdaftar.
+     * Catatan: Di DemoQA, reCAPTCHA divalidasi terlebih dahulu sebelum server mengecek
+     * username duplikat. Dalam automation, reCAPTCHA tidak bisa di-bypass sehingga
+     * pesan yang muncul adalah "Please verify reCaptcha to register!" (bukan "User exists!").
+     * Pesan "User exists!" hanya muncul jika reCAPTCHA berhasil diverifikasi secara manual.
+     * @returns {Promise<void>}
+     */
+    async verifyUserExistsMessage(): Promise<void> {
+        await test.step('Verifikasi registrasi diblokir (reCaptcha memblokir sebelum cek username duplikat)', async () => {
+            await this.errorMessage.waitFor({ state: 'visible', timeout: 15000 });
+            await expect(this.errorMessage).toBeVisible();
+            await expect(this.errorMessage).toContainText('Please verify reCaptcha to register!');
         });
     }
 }

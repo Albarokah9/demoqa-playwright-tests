@@ -8,6 +8,7 @@ import registerData from './fixtures/register.json';
  * File: scenario-1.spec.ts
  *
  * Menguji fungsionalitas registrasi pengguna baru di Book Store DemoQA.
+ * Mencakup happy path, edge case, dan negative case untuk validasi password serta username duplikat.
  */
 test.describe('Skenario Registrasi Pengguna Book Store', () => {
 
@@ -19,15 +20,18 @@ test.describe('Skenario Registrasi Pengguna Book Store', () => {
   });
 
   test.describe('Happy Path', () => {
-    test(registerData.validUser.testName, async ({ page }) => {
-      // Test Steps: Mengisi form registrasi dengan data dynamic (faker) dan memverifikasi dialog sukses.
+    test('TC-F-001: Registrasi berhasil dengan data valid', async ({ page }) => {
+      // Test Steps:
+      // 1. Isi semua field dengan data valid (dynamic via Faker.js)
+      // 2. Klik Register
+      // 3. Verifikasi popup "User Registered Successfully."
       await registerPage.acceptSuccessfulRegistrationAlert();
 
       await registerPage.fillRegistrationForm({
         firstName: faker.person.firstName(),
         lastName: faker.person.lastName(),
         userName: faker.internet.username() + Math.floor(Math.random() * 1000),
-        password: 'ValidPass1!'
+        password: 'Test12345!*'
       });
 
       await registerPage.clickRegister();
@@ -35,17 +39,23 @@ test.describe('Skenario Registrasi Pengguna Book Store', () => {
   });
 
   test.describe('Edge Case', () => {
-    test(registerData.emptyFieldsUser.testName, async () => {
-      // Test Steps: Submit form kosong, verifikasi field menjadi merah (invalid).
+    test('TC-E-001: Klik Register tanpa mengisi semua field mandatory', async () => {
+      // Test Steps:
+      // 1. Langsung klik Register tanpa isi field apapun
+      // 2. Verifikasi semua field berubah outline merah dengan icon (!)
       await registerPage.clickRegister();
       await registerPage.verifyEmptyFieldValidationMarks();
     });
   });
 
-  test.describe('Negative Case', () => {
+  test.describe('Negative Case - Password', () => {
     for (const userData of registerData.invalidPasswordUsers) {
       test(userData.testName, async () => {
-        // Test Steps: Mengisi data dengan password tidak sesuai kriteria.
+        // Test Steps:
+        // 1. Isi semua field dengan data valid kecuali password
+        // 2. Isi password dengan variasi tidak valid dari fixture
+        // 3. Verifikasi HTML5 patternMismatch aktif
+        // 4. Klik Register
         await registerPage.fillRegistrationForm({
           firstName: faker.person.firstName(),
           lastName: faker.person.lastName(),
@@ -53,15 +63,27 @@ test.describe('Skenario Registrasi Pengguna Book Store', () => {
           password: userData.password
         });
 
-        await test.step('Verifikasi password pattern tidak valid (HTML5 patternMismatch)', async () => {
-          const isPatternInvalid = await registerPage.passwordInput.evaluate(
-            (el: HTMLInputElement) => el.validity.patternMismatch
-          );
-          expect(isPatternInvalid).toBeTruthy();
-        });
-
+        await registerPage.verifyPasswordPatternMismatch();
         await registerPage.clickRegister();
       });
     }
+  });
+
+  test.describe('Negative Case - Username Duplikat', () => {
+    test('TC-N-010: Registrasi dengan username yang sudah terdaftar', async () => {
+      // Test Steps:
+      // 1. Isi form dengan username yang sudah ada di sistem ("Register")
+      // 2. Klik Register
+      // 3. Verifikasi pesan error "User exists!"
+      await registerPage.fillRegistrationForm({
+        firstName: registerData.duplicateUser.firstName,
+        lastName: registerData.duplicateUser.lastName,
+        userName: registerData.duplicateUser.userName,
+        password: registerData.duplicateUser.password
+      });
+
+      await registerPage.clickRegister();
+      await registerPage.verifyUserExistsMessage();
+    });
   });
 });

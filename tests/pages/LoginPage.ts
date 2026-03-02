@@ -6,13 +6,11 @@ import { BasePage } from './BasePage';
  * @extends BasePage
  * @description
  * Page Object Model untuk halaman Login pada Book Store.
+ * Menyediakan method untuk navigasi, pengisian form, dan verifikasi login sukses/gagal.
  */
 export class LoginPage extends BasePage {
 
-    readonly bookStoreAppHeading: Locator;
-    readonly mainHeader: Locator;
-    readonly subHeader: Locator;
-    readonly profileHeader: Locator;
+    readonly welcomeHeader: Locator;
     readonly userNameInput: Locator;
     readonly passwordInput: Locator;
     readonly loginButton: Locator;
@@ -27,10 +25,7 @@ export class LoginPage extends BasePage {
     constructor(page: Page) {
         super(page);
 
-        this.bookStoreAppHeading = page.getByRole('heading', { name: 'Book Store Application', level: 5 });
-        this.mainHeader = page.getByRole('heading', { name: 'Welcome,' });
-        this.subHeader = page.getByText('Login in Book Store');
-        this.profileHeader = page.getByText('Profile', { exact: true }).first();
+        this.welcomeHeader = page.locator('//div[1]/form/div[1]');
         this.userNameInput = page.getByRole('textbox', { name: 'UserName' });
         this.passwordInput = page.getByRole('textbox', { name: 'Password' });
         this.loginButton = page.getByRole('button', { name: 'Login' });
@@ -48,8 +43,7 @@ export class LoginPage extends BasePage {
         await test.step('Navigasi ke halaman Login (/login)', async () => {
             await this.page.goto('/login');
             await this.removeAds();
-            await expect(this.mainHeader).toBeVisible();
-            await expect(this.subHeader).toBeVisible();
+            await expect(this.welcomeHeader).toBeVisible();
         });
     }
 
@@ -87,27 +81,16 @@ export class LoginPage extends BasePage {
     }
 
     /**
-     * Mengklik tombol New User.
-     * @returns {Promise<void>}
-     */
-    async clickNewUser(): Promise<void> {
-        await test.step('Mengeklik tombol New User', async () => {
-            await this.scrollToElement(this.newUserButton);
-            await this.newUserButton.click();
-        });
-    }
-
-    /**
-     * Memverifikasi header halaman Login.
+     * Memverifikasi header halaman Login (Welcome, dan Login in Book Store).
      * @returns {Promise<void>}
      */
     async verifyLoginHeaders(): Promise<void> {
         await test.step('Verifikasi header halaman Login tampil dengan benar', async () => {
             await test.step('Verifikasi heading "Welcome," terlihat', async () => {
-                await expect(this.mainHeader).toHaveText('Welcome,');
+                await expect(this.welcomeHeader).toContainText('Welcome,');
             });
             await test.step('Verifikasi sub-heading "Login in Book Store" terlihat', async () => {
-                await expect(this.subHeader).toHaveText('Login in Book Store');
+                await expect(this.welcomeHeader).toContainText('Login in Book Store');
             });
         });
     }
