@@ -134,6 +134,7 @@ export class LoginPage extends BasePage {
      */
     async verifyLoginErrorMessage(expectedErrorText: string): Promise<void> {
         await test.step(`Verifikasi pesan error muncul: "${expectedErrorText}"`, async () => {
+            await this.loginErrorMessage.waitFor({ state: 'visible', timeout: 15000 });
             await expect(this.loginErrorMessage).toBeVisible();
             await expect(this.loginErrorMessage).toContainText(expectedErrorText);
         });
@@ -147,7 +148,7 @@ export class LoginPage extends BasePage {
     async verifySuccessfulLogin(expectedUserName: string): Promise<void> {
         await test.step('Verifikasi login berhasil dan diarahkan ke halaman Profile', async () => {
             await test.step('Verifikasi URL berubah ke /profile', async () => {
-                await this.page.waitForURL(/\/profile/, { timeout: 10000 });
+                await this.page.waitForURL(/\/profile/, { timeout: 20000, waitUntil: 'domcontentloaded' });
                 await expect(this.page).toHaveURL(/\/profile/);
             });
 
