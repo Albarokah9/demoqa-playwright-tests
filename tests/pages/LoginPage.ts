@@ -148,8 +148,7 @@ export class LoginPage extends BasePage {
     async verifySuccessfulLogin(expectedUserName: string): Promise<void> {
         await test.step('Verifikasi login berhasil dan diarahkan ke halaman Profile', async () => {
             await test.step('Verifikasi URL berubah ke /profile', async () => {
-                await this.page.waitForURL(/\/profile/, { timeout: 20000, waitUntil: 'domcontentloaded' });
-                await expect(this.page).toHaveURL(/\/profile/);
+                await expect(this.page).toHaveURL(/\/profile/, { timeout: 30000 });
             });
 
             await test.step(`Verifikasi username "${expectedUserName}" tampil di halaman Profile`, async () => {

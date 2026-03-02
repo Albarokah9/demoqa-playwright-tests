@@ -18,8 +18,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
 
-  /* Retry 2x di CI, 0x di lokal — sesuai best practice untuk flake detection */
-  retries: process.env.CI ? 2 : 0,
+  /* Retry 2x di CI, 1x di lokal — menghandle flakiness DemoQA (rate-limit saat parallel) */
+  retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 1 : undefined,
 
   /* Reporter HTML untuk QA manual bisa melihat hasil test secara visual */
